@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#FFE500" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Equilibrio Pro" />
+  <title>Equilibrio Pro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --giallo:  #FFE500;
+      --giallo2: #FFF176;
+      --viola:   #3A0068;
+      --viola2:  #5C0099;
+      --viola3:  #7B00CC;
+      --bianco:  #FFFFFF;
+      --verde:   #00C853;
+      --rosso:   #D50000;
+      --arancio: #FF6D00;
+      --fs-xs:   15px;
+      --fs-sm:   17px;
+      --fs-base: 20px;
+      --fs-lg:   24px;
+      --fs-xl:   28px;
+      --fs-2xl:  36px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--giallo);
+      color: var(--viola);
+      min-height: 100vh;
+    }
+    body::before {
+      content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+      background-image: radial-gradient(circle, rgba(58,0,104,0.09) 1.5px, transparent 1.5px);
+      background-size: 26px 26px;
+    }
+    ::-webkit-scrollbar { width:5px; }
+    ::-webkit-scrollbar-thumb { background:var(--viola2); border-radius:4px; }
+
+    /* HEADER */
+    .app-header {
+      position:sticky; top:0; z-index:50;
+      background:var(--viola);
+      border-bottom:5px solid var(--giallo);
+      padding:14px 16px 0;
+    }
+    .header-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+    .logo { font-size:var(--fs-xl); font-weight:900; color:var(--giallo); }
+    .user-chip {
+      background:var(--giallo); color:var(--viola);
+      border-radius:30px; padding:8px 16px;
+      font-size:var(--fs-sm); font-weight:900;
+      max-width:160px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    }
+
+    /* TABS */
+    .tabs-bar { display:flex; overflow-x:auto; scrollbar-width:none; }
+    .tabs-bar::-webkit-scrollbar { display:none; }
+    .tab-btn {
+      flex-shrink:0; padding:12px 16px;
+      font-size:var(--fs-base); font-weight:900;
+      color:rgba(255,229,0,0.55);
+      background:none; border:none;
+      border-bottom:5px solid transparent;
+      cursor:pointer; transition:all 0.2s;
+      white-space:nowrap;
+    }
+    .tab-btn.active { color:var(--giallo); border-bottom-color:var(--giallo); }
+
+    /* MAIN */
+    .app-main { position:relative; z-index:1; padding:18px 16px; max-width:720px; margin:0 auto; }
+    .tab-pane { display:none; }
+    .tab-pane.active { display:block; }
+
+    /* TITOLI */
+    .sec-title { font-size:var(--fs-2xl); font-weight:900; color:var(--viola); margin-bottom:4px; }
+    .sec-sub { font-size:var(--fs-base); color:var(--viola2); margin-bottom:20px; font-weight:700; }
+
+    /* CARD */
+    .card {
+      background:var(--bianco);
+      border:3px solid var(--viola);
+      border-radius:20px; padding:18px;
+      margin-bottom:14px;
+      box-shadow:4px 4px 0 var(--viola);
+    }
+    .card-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+    .card-title { font-size:var(--fs-lg); font-weight:900; color:var(--viola); }
+
+    /* BOTTONI */
+    .btn {
+      display:inline-flex; align-items:center; justify-content:center; gap:8px;
+      padding:14px 22px; border-radius:16px;
+      font-size:var(--fs-base); font-weight:900;
+      border:3px solid transparent; cursor:pointer;
+      transition:transform 0.1s, box-shadow 0.1s;
+      font-family:'Nunito',sans-serif; min-height:54px;
+    }
+    .btn:active { transform:scale(0.96); }
+    .btn-full { width:100%; }
+    .btn-viola {
+      background:var(--viola); color:var(--giallo);
+      border-color:var(--viola); box-shadow:4px 4px 0 #1a0030;
+    }
+    .btn-viola:active { box-shadow:1px 1px 0 #1a0030; transform:translate(3px,3px); }
+    .btn-giallo {
+      background:var(--giallo); color:var(--viola);
+      border-color:var(--viola); box-shadow:4px 4px 0 var(--viola);
+    }
+    .btn-giallo:active { box-shadow:1px 1px 0 var(--viola); transform:translate(3px,3px); }
+    .btn-verde { background:var(--verde); color:white; border-color:#007a33; box-shadow:4px 4px 0 #007a33; }
+    .btn-rosso { background:rgba(213,0,0,0.1); color:var(--rosso); border-color:var(--rosso); }
+    .btn-ghost { background:rgba(58,0,104,0.07); color:var(--viola); border-color:var(--viola); }
+    .btn-sm { padding:10px 16px; font-size:var(--fs-sm); min-height:46px; border-radius:12px; }
+
+    /* INPUT */
+    .inp, textarea {
+      width:100%; background:var(--giallo2);
+      border:2px solid var(--viola); border-radius:14px;
+      padding:13px 15px; color:var(--viola);
+      font-family:'Nunito',sans-serif; font-size:var(--fs-base);
+      font-weight:700; -webkit-appearance:none;
+      transition:border-color 0.2s, box-shadow 0.2s;
+    }
+    .inp:focus, textarea:focus {
+      outline:none; border-color:var(--viola2);
+      box-shadow:0 0 0 4px rgba(58,0,104,0.15);
+    }
+    .inp::placeholder, textarea::placeholder { color:rgba(58,0,104,0.38); font-weight:600; }
+    textarea { resize:vertical; min-height:90px; line-height:1.5; }
+    .lbl { font-size:var(--fs-sm); color:var(--viola2); font-weight:800; margin-bottom:6px; display:block; }
+
+    /* HEALTH */
+    .h-item {
+      background:var(--bianco); border-radius:18px; padding:16px;
+      margin-bottom:12px; border:3px solid var(--viola);
+      border-left:8px solid var(--viola); box-shadow:3px 3px 0 var(--viola);
+    }
+    .h-item.ok      { border-left-color:var(--verde); }
+    .h-item.warn    { border-left-color:var(--arancio); }
+    .h-item.expired { border-left-color:var(--rosso); }
+    .h-name { font-size:var(--fs-lg); font-weight:900; color:var(--viola); margin-bottom:6px; }
+    .h-badge {
+      display:inline-block; font-size:var(--fs-xs); font-weight:900;
+      padding:4px 14px; border-radius:20px;
+      text-transform:uppercase; letter-spacing:0.07em;
+      margin-bottom:12px; border:2px solid transparent;
+    }
+    .h-badge.ok      { background:#e6fff2; color:#007a33; border-color:#007a33; }
+    .h-badge.warn    { background:#fff3e0; color:#b34c00; border-color:#b34c00; }
+    .h-badge.expired { background:#ffe6e6; color:#aa0000; border-color:#aa0000; }
+    .h-badge.none    { background:#f3e6ff; color:var(--viola2); border-color:var(--viola3); }
+    .h-info { font-size:var(--fs-sm); color:var(--viola2); margin-top:8px; line-height:1.6; font-weight:700; }
+    .h-actions { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+
+    /* PRO/CON */
+    .pc-row { display:flex; gap:8px; align-items:center; margin-bottom:10px; }
+    .pc-row input { flex:1; }
+    .pc-weight { width:72px; flex-shrink:0; text-align:center; }
+    .pc-del {
+      background:#ffe6e6; border:2px solid var(--rosso); color:var(--rosso);
+      border-radius:12px; padding:12px 14px; font-size:18px;
+      cursor:pointer; flex-shrink:0; font-weight:900; min-height:50px;
+    }
+    .score-wrap { margin-bottom:12px; }
+    .score-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+    .score-label { font-size:var(--fs-sm); color:var(--viola2); font-weight:800; }
+    .score-val { font-size:var(--fs-xl); font-weight:900; }
+    .score-track { height:14px; background:rgba(58,0,104,0.1); border-radius:7px; overflow:hidden; border:2px solid rgba(58,0,104,0.2); }
+    .score-fill { height:100%; border-radius:5px; transition:width 0.4s; }
+
+    /* AI RESULT */
+    .ai-box {
+      background:var(--viola); border:3px solid var(--giallo);
+      border-radius:20px; padding:20px; margin-top:14px;
+      box-shadow:5px 5px 0 var(--viola2); color:white;
+    }
+    .ai-score-big { font-size:60px; font-weight:900; line-height:1; margin-bottom:4px; }
+    .ai-verdict { font-size:var(--fs-lg); font-weight:800; margin-bottom:14px; color:var(--giallo); }
+    .ai-section { margin-bottom:12px; }
+    .ai-section-title { font-size:var(--fs-xs); font-weight:900; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:5px; }
+    .ai-section-body { font-size:var(--fs-base); line-height:1.6; color:rgba(255,255,255,0.9); }
+
+    /* MEAL */
+    .meal-day {
+      background:var(--bianco); border:3px solid var(--viola);
+      border-radius:18px; padding:0; margin-bottom:12px;
+      box-shadow:4px 4px 0 var(--viola); overflow:hidden;
+    }
+    .meal-day-name {
+      font-size:var(--fs-lg); font-weight:900; color:var(--viola);
+      text-transform:uppercase; letter-spacing:0.07em;
+      background:var(--giallo); padding:10px 14px;
+      border-bottom:3px solid var(--viola);
+    }
+    .meal-body { padding:14px; }
+    .meal-slot { margin-bottom:10px; }
+    .meal-slot-label { font-size:var(--fs-sm); font-weight:900; color:var(--viola2); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:5px; }
+    .meal-slot textarea { min-height:70px; font-size:var(--fs-base); }
+
+    /* MODAL */
+    .overlay {
+      position:fixed; inset:0; background:rgba(58,0,104,0.75);
+      z-index:100; display:flex; align-items:flex-end; justify-content:center;
+      backdrop-filter:blur(4px);
+    }
+    .overlay.hidden { display:none; }
+    .modal {
+      background:var(--giallo); border-radius:26px 26px 0 0;
+      border-top:5px solid var(--viola); padding:22px 18px 34px;
+      width:100%; max-width:500px; max-height:90vh; overflow-y:auto;
+      animation:slideUp 0.28s ease;
+    }
+    @keyframes slideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+    .modal-handle { width:48px; height:6px; background:var(--viola); border-radius:3px; margin:0 auto 18px; }
+    .modal-title { font-size:var(--fs-xl); font-weight:900; margin-bottom:18px; color:var(--viola); }
+
+    /* ONBOARDING */
+    #onboarding {
+      position:fixed; inset:0; z-index:200; background:var(--giallo);
+      display:flex; align-items:center; justify-content:center; padding:20px;
+    }
+    .ob-card {
+      background:var(--bianco); border:4px solid var(--viola);
+      border-radius:28px; padding:32px 24px;
+      width:100%; max-width:420px; text-align:center;
+      box-shadow:8px 8px 0 var(--viola);
+    }
+    .ob-icon { font-size:72px; margin-bottom:16px; display:block; }
+    .ob-title { font-size:var(--fs-2xl); font-weight:900; color:var(--viola); margin-bottom:8px; }
+    .ob-sub { font-size:var(--fs-base); color:var(--viola2); margin-bottom:24px; line-height:1.5; font-weight:700; }
+
+    /* SETTINGS */
+    .set-title { font-size:var(--fs-lg); font-weight:900; color:var(--viola); margin-bottom:14px; }
+
+    /* DIVIDER */
+    .div { height:2px; background:rgba(58,0,104,0.12); margin:14px 0; border-radius:1px; }
+
+    /* TOAST */
+    #toast {
+      position:fixed; bottom:24px; left:50%; transform:translateX(-50%);
+      background:var(--viola); border:3px solid var(--giallo); color:var(--giallo);
+      padding:14px 26px; border-radius:40px;
+      font-size:var(--fs-base); font-weight:800;
+      z-index:999; pointer-events:none;
+      opacity:0; transition:opacity 0.3s;
+      white-space:nowrap; max-width:90vw; text-align:center;
+    }
+    #toast.show { opacity:1; }
+
+    /* SPINNER */
+    .spin {
+      display:inline-block; width:22px; height:22px;
+      border:3px solid rgba(255,229,0,0.3); border-top-color:var(--giallo);
+      border-radius:50%; animation:spinning 0.7s linear infinite; flex-shrink:0;
+    }
+    @keyframes spinning { to{transform:rotate(360deg)} }
+
+    .g2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    @media(min-width:600px) { .meal-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;} }
+    a { color:var(--viola2); font-weight:800; }
+  </style>
+</head>
+<body>
+
+<div id="toast" role="alert" aria-live="polite"></div>
+
+<!-- ONBOARDING -->
+<div id="onboarding">
+  <div class="ob-card">
+    <span class="ob-icon">⚖️</span>
+    <div class="ob-title">Equilibrio Pro</div>
+    <div class="ob-sub">La tua app per salute, decisioni e alimentazione.<br>Come ti chiami?</div>
+    <label class="lbl" for="nameInput">Il tuo nome</label>
+    <input type="text" id="nameInput" class="inp" placeholder="es. Maria"
+      autocomplete="given-name"
+      style="font-size:var(--fs-xl);text-align:center;font-weight:900;margin-bottom:16px;" />
+    <button class="btn btn-viola btn-full" onclick="saveUser()" style="font-size:var(--fs-lg);">
+      Inizia!
+    </button>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header class="app-header">
+  <div class="header-top">
+    <div class="logo">⚖️ Equilibrio Pro</div>
+    <div class="user-chip" id="userChip">—</div>
+  </div>
+  <nav class="tabs-bar">
+    <button class="tab-btn active" onclick="switchTab('health',this)">❤️ Salute</button>
+    <button class="tab-btn" onclick="switchTab('decision',this)">⚖️ Decisioni</button>
+    <button class="tab-btn" onclick="switchTab('meals',this)">🥗 Pasti</button>
+    <button class="tab-btn" onclick="switchTab('settings',this)">⚙️ Impost.</button>
+  </nav>
+</header>
+
+<!-- MAIN -->
+<main class="app-main">
+
+  <!-- SALUTE -->
+  <div class="tab-pane active" id="pane-health">
+    <div class="sec-title">❤️ Salute & Prevenzione</div>
+    <div class="sec-sub" id="healthSub">Tieni traccia delle tue visite mediche</div>
+    <div id="healthList"></div>
+    <button class="btn btn-viola btn-full" onclick="openAddHealth()" style="margin-bottom:24px;">
+      + Aggiungi esame personalizzato
+    </button>
+  </div>
+
+  <!-- DECISIONI -->
+  <div class="tab-pane" id="pane-decision">
+    <div class="sec-title">⚖️ Bilancia Decisionale</div>
+    <div class="sec-sub">Analisi con la Teoria dei Giochi</div>
+    <div class="card" style="margin-bottom:12px;">
+      <label class="lbl" for="dilemma">Il tuo dilemma</label>
+      <textarea id="dilemma" class="inp" placeholder="es. Devo cambiare lavoro?" rows="2" style="min-height:80px;"></textarea>
+    </div>
+    <div class="g2" style="margin-bottom:12px;">
+      <div class="card" style="border-color:#007a33;box-shadow:4px 4px 0 #007a33;">
+        <div class="card-header" style="margin-bottom:10px;">
+          <div class="card-title" style="color:#007a33;">PRO</div>
+          <button class="btn btn-sm btn-verde" onclick="addPC('pro')">+ Aggiungi</button>
+        </div>
+        <div id="proList"></div>
+      </div>
+      <div class="card" style="border-color:#aa0000;box-shadow:4px 4px 0 #aa0000;">
+        <div class="card-header" style="margin-bottom:10px;">
+          <div class="card-title" style="color:#aa0000;">CONTRO</div>
+          <button class="btn btn-sm btn-rosso" onclick="addPC('con')">+ Aggiungi</button>
+        </div>
+        <div id="conList"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:12px;">
+      <div class="score-wrap">
+        <div class="score-row">
+          <span class="score-label">Totale PRO</span>
+          <span class="score-val" id="proScore" style="color:#007a33;">0</span>
+        </div>
+        <div class="score-track">
+          <div class="score-fill" id="proBar" style="background:var(--verde);width:50%;"></div>
+        </div>
+      </div>
+      <div class="score-wrap">
+        <div class="score-row">
+          <span class="score-label">Totale CONTRO</span>
+          <span class="score-val" id="conScore" style="color:#aa0000;">0</span>
+        </div>
+        <div class="score-track">
+          <div class="score-fill" id="conBar" style="background:var(--rosso);width:50%;"></div>
+        </div>
+      </div>
+      <button class="btn btn-viola btn-full" onclick="runDecisionAI()" style="margin-top:8px;">
+        <span id="decBtn">Analisi Strategica AI</span>
+      </button>
+    </div>
+    <div id="aiDecResult" class="ai-box" style="display:none;"></div>
+  </div>
+
+  <!-- PASTI -->
+  <div class="tab-pane" id="pane-meals">
+    <div class="sec-title">🥗 Meal Planner Smart</div>
+    <div class="sec-sub">Pianifica i pasti della settimana</div>
+    <div class="g2" style="margin-bottom:14px;">
+      <div>
+        <label class="lbl" for="targetCal">Calorie/giorno</label>
+        <input type="number" id="targetCal" class="inp" placeholder="2000" inputmode="numeric" />
+      </div>
+      <div>
+        <label class="lbl" for="blacklist">Da evitare</label>
+        <input type="text" id="blacklist" class="inp" placeholder="es. glutine" />
+      </div>
+    </div>
+    <button class="btn btn-viola btn-full" style="margin-bottom:16px;" onclick="generateMeals()">
+      <span id="mealBtn">Genera Menù con AI</span>
+    </button>
+    <div id="mealGrid" class="meal-grid-2"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;margin-bottom:24px;">
+      <button class="btn btn-verde btn-sm" onclick="saveMeals()">Salva menù</button>
+      <button class="btn btn-rosso btn-sm" onclick="clearMeals()">Svuota tutto</button>
+    </div>
+  </div>
+
+  <!-- IMPOSTAZIONI -->
+  <div class="tab-pane" id="pane-settings">
+    <div class="sec-title">⚙️ Impostazioni</div>
+    <div class="sec-sub">Configura la tua app</div>
+    <div class="card" style="margin-bottom:14px;">
+      <div class="set-title">Chiave API Groq</div>
+      <label class="lbl" for="apiKeyInput">La tua Groq API Key (gratuita)</label>
+      <input type="password" id="apiKeyInput" class="inp" placeholder="gsk_..." autocomplete="off" style="margin-bottom:10px;" />
+      <a href="https://console.groq.com/keys" target="_blank" rel="noopener"
+         style="display:block;font-size:var(--fs-sm);margin-bottom:14px;">
+        Ottieni gratis su Google AI Studio →
+      </a>
+      <button class="btn btn-viola btn-full" onclick="saveApiKey()">Salva API Key</button>
+    </div>
+    <div class="card" style="margin-bottom:14px;">
+      <div class="set-title">Profilo utente</div>
+      <label class="lbl" for="userNameInput">Il tuo nome</label>
+      <input type="text" id="userNameInput" class="inp" placeholder="Il tuo nome" style="margin-bottom:12px;" />
+      <button class="btn btn-giallo btn-full" onclick="updateName()">Aggiorna nome</button>
+    </div>
+    <div class="card" style="margin-bottom:14px;">
+      <div class="set-title">Backup dati</div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button class="btn btn-verde btn-full" onclick="exportJSON()">Esporta Backup JSON</button>
+        <button class="btn btn-ghost btn-full" onclick="importJSON()">Importa Backup JSON</button>
+        <input type="file" id="importFile" accept=".json" style="display:none;" onchange="handleImport(event)" />
+      </div>
+    </div>
+    <div class="card" style="text-align:center;padding:28px;">
+      <div style="font-size:52px;margin-bottom:10px;">⚖️</div>
+      <div style="font-size:var(--fs-xl);font-weight:900;color:var(--viola);margin-bottom:6px;">Equilibrio Pro</div>
+      <div style="color:var(--viola2);font-size:var(--fs-sm);font-weight:700;">v1.2 · Gemini 2.0 Flash</div>
+    </div>
+  </div>
+
+</main>
+
+<!-- MODAL AGGIUNGI ESAME -->
+<div class="overlay hidden" id="modalHealth">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Nuovo Esame / Visita</div>
+    <label class="lbl" for="newHName">Nome della visita</label>
+    <input type="text" id="newHName" class="inp" placeholder="es. Dermatologo" style="margin-bottom:12px;" />
+    <label class="lbl" for="newHFreq">Ogni quanti mesi?</label>
+    <input type="number" id="newHFreq" class="inp" placeholder="es. 12" inputmode="numeric" min="1" style="margin-bottom:18px;" />
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-viola" style="flex:1;" onclick="addHealthItem()">Aggiungi</button>
+      <button class="btn btn-ghost" onclick="closeModal('modalHealth')">Annulla</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let S = {
+  userName:'', apiKey:'',
+  healthItems:[], healthDates:{},
+  pros:[], cons:[],
+  meals:{}, targetCal:2000, blacklist:''
+};
+const DAYS = ['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'];
+const DEFAULT_HEALTH = [
+  {id:'reuma', name:'Reumatologica',    freq:12},
+  {id:'nei',   name:'Controllo nei',    freq:12},
+  {id:'mammo', name:'Mammografia',      freq:12},
+  {id:'pap',   name:'Pap Test',         freq:36},
+  {id:'det',   name:'Detartrasi',       freq:6 },
+  {id:'san',   name:'Esami del sangue', freq:12},
+];
+
+function init() {
+  try { const s=localStorage.getItem('eqpro2'); if(s) S=Object.assign(S,JSON.parse(s)); } catch(e){}
+  if(!S.healthItems?.length) S.healthItems=DEFAULT_HEALTH.map(h=>({...h}));
+  if(!S.pros)  S.pros=[];
+  if(!S.cons)  S.cons=[];
+  if(!S.meals) S.meals={};
+  if(S.userName){ document.getElementById('onboarding').style.display='none'; setUserUI(S.userName); }
+  document.getElementById('apiKeyInput').value  =S.apiKey||'';
+  document.getElementById('userNameInput').value=S.userName||'';
+  document.getElementById('targetCal').value    =S.targetCal||2000;
+  document.getElementById('blacklist').value    =S.blacklist||'';
+  renderHealth(); renderProCon(); renderMeals();
+}
+function setUserUI(n) {
+  document.getElementById('userChip').textContent=n;
+  document.getElementById('healthSub').textContent='Ciao '+n+'! Le tue visite mediche.';
+}
+function persist() {
+  DAYS.forEach((_,i)=>{
+    const l=document.getElementById('m_'+i+'_l');
+    const d=document.getElementById('m_'+i+'_d');
+    if(l) S.meals[i+'_l']=l.value;
+    if(d) S.meals[i+'_d']=d.value;
+  });
+  S.targetCal=document.getElementById('targetCal').value||2000;
+  S.blacklist =document.getElementById('blacklist').value||'';
+  S.pros=collectPC('pro'); S.cons=collectPC('con');
+  localStorage.setItem('eqpro2',JSON.stringify(S));
+}
+
+// ONBOARDING
+function saveUser(){
+  const n=document.getElementById('nameInput').value.trim();
+  if(!n){toast('Inserisci il tuo nome!');return;}
+  S.userName=n;
+  document.getElementById('onboarding').style.display='none';
+  setUserUI(n); document.getElementById('userNameInput').value=n;
+  persist(); toast('Benvenuta/o, '+n+'!');
+}
+document.getElementById('nameInput').addEventListener('keydown',e=>{if(e.key==='Enter')saveUser();});
+
+// TABS
+function switchTab(id,btn){
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('pane-'+id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='decision') updateScores();
+}
+
+// SALUTE
+function calcStatus(last,freqM){
+  if(!last) return{status:'none',next:'',days:null};
+  const nxt=new Date(last); nxt.setMonth(nxt.getMonth()+freqM);
+  const today=new Date(); today.setHours(0,0,0,0);
+  const days=Math.ceil((nxt-today)/86400000);
+  return{status:days<0?'expired':days<=60?'warn':'ok',next:nxt.toISOString().split('T')[0],days};
+}
+function fDate(d){if(!d)return'';const[y,m,g]=d.split('-');return g+'/'+m+'/'+y;}
+function getInfo(status,next,days,freq){
+  if(status==='none')    return'Frequenza consigliata: ogni '+freq+' mesi';
+  if(status==='expired') return'SCADUTA da '+Math.abs(days)+' giorni! Prevista: '+fDate(next);
+  if(status==='warn')    return'Mancano '+days+' giorni — Prenota entro '+fDate(next);
+  return'Prossima: '+fDate(next)+' (tra '+days+' giorni)';
+}
+function renderHealth(){
+  const c=document.getElementById('healthList'); c.innerHTML='';
+  S.healthItems.forEach(item=>{
+    const last=S.healthDates[item.id]||'';
+    const{status,next,days}=calcStatus(last,item.freq);
+    const lbl={ok:'OK',warn:'PRENOTA PRESTO',expired:'SCADUTA',none:'NON INSERITA'}[status];
+    const el=document.createElement('div');
+    el.className='h-item '+status;
+    el.innerHTML=
+      '<div class="h-name">'+item.name+'</div>'+
+      '<span class="h-badge '+status+'">'+lbl+'</span>'+
+      '<label class="lbl" for="hd_'+item.id+'">Data ultima visita</label>'+
+      '<input type="date" id="hd_'+item.id+'" class="inp" value="'+last+'" style="margin-bottom:10px;" onchange="setHDate(\''+item.id+'\',this.value)" />'+
+      '<div class="h-info">'+getInfo(status,next,days,item.freq)+'</div>'+
+      '<div class="h-actions">'+
+        (last?'<button class="btn btn-giallo btn-sm" onclick="downloadICS(\''+item.name+'\',\''+next+'\')">Promemoria</button>':'')+
+        (item.custom?'<button class="btn btn-rosso btn-sm" onclick="removeHealth(\''+item.id+'\')">Rimuovi</button>':'')+
+      '</div>';
+    c.appendChild(el);
+  });
+}
+function setHDate(id,val){S.healthDates[id]=val;persist();renderHealth();}
+function removeHealth(id){if(!confirm('Rimuovere?'))return;S.healthItems=S.healthItems.filter(h=>h.id!==id);persist();renderHealth();}
+function openAddHealth(){
+  document.getElementById('newHName').value='';
+  document.getElementById('newHFreq').value='';
+  document.getElementById('modalHealth').classList.remove('hidden');
+  setTimeout(()=>document.getElementById('newHName').focus(),300);
+}
+function addHealthItem(){
+  const name=document.getElementById('newHName').value.trim();
+  const freq=parseInt(document.getElementById('newHFreq').value);
+  if(!name){toast('Inserisci il nome!');return;}
+  if(!freq||freq<1){toast('Inserisci la frequenza!');return;}
+  S.healthItems.push({id:'c_'+Date.now(),name,freq,custom:true});
+  closeModal('modalHealth');persist();renderHealth();toast('"'+name+'" aggiunto!');
+}
+function downloadICS(name,nextDate){
+  if(!nextDate)return;
+  const[y,m,d]=nextDate.split('-');
+  const ics='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Equilibrio Pro//IT\r\nBEGIN:VEVENT\r\nUID:eqpro-'+Date.now()+'@app\r\nDTSTAMP:'+new Date().toISOString().replace(/[-:.]/g,'').slice(0,15)+'Z\r\nDTSTART;VALUE=DATE:'+y+m+d+'\r\nDTEND;VALUE=DATE:'+y+m+d+'\r\nSUMMARY:'+name+' - Equilibrio Pro\r\nDESCRIPTION:Prenotare: '+name+'\r\nBEGIN:VALARM\r\nTRIGGER:-P7D\r\nACTION:DISPLAY\r\nDESCRIPTION:Promemoria: '+name+'\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR';
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));
+  a.download=name.replace(/\s+/g,'_')+'.ics'; a.click();
+  toast('File .ics scaricato!');
+}
+
+// DECISIONI
+function renderProCon(){
+  document.getElementById('proList').innerHTML='';
+  document.getElementById('conList').innerHTML='';
+  (S.pros.length?S.pros:[{text:'',weight:5}]).forEach((p,i)=>addPCRow('pro',p.text,p.weight,i));
+  (S.cons.length?S.cons:[{text:'',weight:5}]).forEach((c,i)=>addPCRow('con',c.text,c.weight,i));
+  updateScores();
+}
+function addPC(type){addPCRow(type,'',5,Date.now());}
+function addPCRow(type,text,weight,uid){
+  const cont=document.getElementById(type==='pro'?'proList':'conList');
+  const id=type+'_'+uid;
+  const row=document.createElement('div');
+  row.className='pc-row'; row.id='row_'+id;
+  row.innerHTML=
+    '<input type="text" class="inp" style="font-size:var(--fs-sm);padding:10px 12px;" placeholder="'+(type==='pro'?'Vantaggio...':'Svantaggio...')+'" value="'+text.replace(/"/g,'&quot;')+'" oninput="updateScores()" />'+
+    '<select class="inp pc-weight" onchange="updateScores()">'+
+    [1,2,3,4,5,6,7,8,9,10].map(n=>'<option value="'+n+'"'+(n==weight?' selected':'')+'>'+n+'</option>').join('')+
+    '</select>'+
+    '<button class="pc-del" onclick="this.closest(\'.pc-row\').remove();updateScores()">X</button>';
+  cont.appendChild(row);
+}
+function collectPC(type){
+  const out=[];
+  document.querySelectorAll('#'+type+'List .pc-row').forEach(r=>{
+    const t=r.querySelector('input[type=text]').value.trim();
+    const w=parseInt(r.querySelector('select').value);
+    if(t) out.push({text:t,weight:w});
+  });
+  return out;
+}
+function updateScores(){
+  const pros=collectPC('pro'),cons=collectPC('con');
+  const pt=pros.reduce((s,p)=>s+p.weight,0);
+  const ct=cons.reduce((s,c)=>s+c.weight,0);
+  const mx=Math.max(pt+ct,1);
+  document.getElementById('proScore').textContent=pt;
+  document.getElementById('conScore').textContent=ct;
+  document.getElementById('proBar').style.width=(pt/mx*100)+'%';
+  document.getElementById('conBar').style.width=(ct/mx*100)+'%';
+}
+async function runDecisionAI(){
+  const dilemma=document.getElementById('dilemma').value.trim();
+  if(!dilemma){toast('Inserisci un dilemma!');return;}
+  if(!S.apiKey){toast('Vai in Impostazioni e inserisci la API Key!');return;}
+  const pros=collectPC('pro'),cons=collectPC('con');
+  const btn=document.getElementById('decBtn');
+  btn.innerHTML='<span class="spin"></span> Analisi...';
+  const prompt='Sei un esperto di Teoria dei Giochi. Analizza in italiano:\nDILEMMA: "'+dilemma+'"\nPRO: '+pros.map(p=>p.text+' ('+p.weight+')').join(', ')+'\nCONTRO: '+cons.map(c=>c.text+' ('+c.weight+')').join(', ')+'\nUsa Equilibrio di Nash e Minimax.\nRispondi SOLO JSON: {"punteggio":<-100 a 100>,"verdetto":"<max 12 parole>","nash":"<1-2 frasi>","minimax":"<1-2 frasi>","raccomandazione":"<2-3 frasi>"}';
+  try{
+    const res=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.apiKey},body:JSON.stringify({model:'llama-3.3-70b-versatile',messages:[{role:'user',content:prompt}],temperature:0.7})});
+    const data=await res.json();
+    if(data.error) throw new Error(data.error.message);
+    const raw=data.choices[0].message.content;
+    const match=raw.match(/\{[\s\S]*\}/); if(!match) throw new Error('Risposta non valida');
+    const r=JSON.parse(match[0]);
+    const col=r.punteggio>=30?'#00ff88':r.punteggio<=-30?'#ff8080':'var(--giallo)';
+    const box=document.getElementById('aiDecResult'); box.style.display='block';
+    box.innerHTML=
+      '<div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">'+
+      '<div class="ai-score-big" style="color:'+col+'">'+(r.punteggio>0?'+':'')+r.punteggio+'</div>'+
+      '<div><div class="ai-verdict">'+r.verdetto+'</div><div style="font-size:var(--fs-xs);color:rgba(255,255,255,0.6);font-weight:800;">PUNTEGGIO STRATEGICO</div></div></div>'+
+      '<div class="div" style="background:rgba(255,255,255,0.15)"></div>'+
+      '<div class="ai-section"><div class="ai-section-title" style="color:var(--giallo)">EQUILIBRIO DI NASH</div><div class="ai-section-body">'+r.nash+'</div></div>'+
+      '<div class="ai-section"><div class="ai-section-title" style="color:#ffa0ff">CRITERIO MINIMAX</div><div class="ai-section-body">'+r.minimax+'</div></div>'+
+      '<div class="ai-section"><div class="ai-section-title" style="color:#a0ffcc">RACCOMANDAZIONE</div><div class="ai-section-body">'+r.raccomandazione+'</div></div>';
+    S.pros=pros; S.cons=cons; persist(); toast('Analisi completata!');
+  }catch(e){toast('Errore AI: '+e.message.slice(0,60));console.error(e);}
+  btn.innerHTML='Analisi Strategica AI';
+}
+
+// MEAL PLANNER
+function renderMeals(){
+  const g=document.getElementById('mealGrid'); g.innerHTML='';
+  DAYS.forEach((day,i)=>{
+    const el=document.createElement('div'); el.className='meal-day';
+    el.innerHTML=
+      '<div class="meal-day-name">'+day+'</div>'+
+      '<div class="meal-body">'+
+        '<div class="meal-slot">'+
+          '<div class="meal-slot-label">Pranzo</div>'+
+          '<textarea id="m_'+i+'_l" class="inp" placeholder="es. Pasta, insalata, frutta">'+(S.meals[i+'_l']||'')+'</textarea>'+
+        '</div>'+
+        '<div class="meal-slot">'+
+          '<div class="meal-slot-label">Cena</div>'+
+          '<textarea id="m_'+i+'_d" class="inp" placeholder="es. Pollo, verdure, pane">'+(S.meals[i+'_d']||'')+'</textarea>'+
+        '</div>'+
+      '</div>';
+    g.appendChild(el);
+  });
+}
+async function generateMeals(){
+  if(!S.apiKey){toast('Inserisci prima la API Key nelle Impostazioni!');return;}
+  const cal=document.getElementById('targetCal').value||2000;
+  const bl=document.getElementById('blacklist').value||'';
+  const existing={};
+  DAYS.forEach((_,i)=>{
+    existing[i]={
+      lunch:(document.getElementById('m_'+i+'_l')?.value||'').trim(),
+      dinner:(document.getElementById('m_'+i+'_d')?.value||'').trim()
+    };
+  });
+  const btn=document.getElementById('mealBtn');
+  btn.innerHTML='<span class="spin"></span> Generando...';
+  const prompt='Sei un nutrizionista. Piano settimanale italiano. Target: '+cal+' kcal/giorno. Da evitare: '+(bl||'nessuno')+'. Non toccare pasti esistenti: '+JSON.stringify(existing)+'. Rispondi SOLO JSON: {"0":{"lunch":"...","dinner":"..."},"1":{"lunch":"...","dinner":"..."},"2":{"lunch":"...","dinner":"..."},"3":{"lunch":"...","dinner":"..."},"4":{"lunch":"...","dinner":"..."},"5":{"lunch":"...","dinner":"..."},"6":{"lunch":"...","dinner":"..."}} Ogni pasto: piatto + calorie stimate. Varia ogni giorno.';
+  try{
+    const res=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.apiKey},body:JSON.stringify({model:'llama-3.3-70b-versatile',messages:[{role:'user',content:prompt}],temperature:0.7})});
+    const data=await res.json();
+    if(data.error) throw new Error(data.error.message);
+    const raw=data.choices[0].message.content;
+    const m=raw.match(/\{[\s\S]*\}/); if(!m) throw new Error('Risposta non valida');
+    const meals=JSON.parse(m[0]);
+    DAYS.forEach((_,i)=>{
+      const lEl=document.getElementById('m_'+i+'_l');
+      const dEl=document.getElementById('m_'+i+'_d');
+      if(lEl&&meals[i]?.lunch)  lEl.value=meals[i].lunch;
+      if(dEl&&meals[i]?.dinner) dEl.value=meals[i].dinner;
+    });
+    saveMeals(); toast('Menù generato!');
+  }catch(e){toast('Errore AI: '+e.message.slice(0,60));console.error(e);}
+  btn.innerHTML='Genera Menù con AI';
+}
+function saveMeals(){
+  DAYS.forEach((_,i)=>{
+    const l=document.getElementById('m_'+i+'_l');
+    const d=document.getElementById('m_'+i+'_d');
+    if(l) S.meals[i+'_l']=l.value;
+    if(d) S.meals[i+'_d']=d.value;
+  });
+  S.targetCal=document.getElementById('targetCal').value||2000;
+  S.blacklist=document.getElementById('blacklist').value||'';
+  localStorage.setItem('eqpro2',JSON.stringify(S));
+  toast('Menù salvato!');
+}
+function clearMeals(){
+  if(!confirm('Svuotare tutto il menù?'))return;
+  S.meals={}; localStorage.setItem('eqpro2',JSON.stringify(S)); renderMeals(); toast('Menù svuotato!');
+}
+
+// IMPOSTAZIONI
+function saveApiKey(){
+  const k=document.getElementById('apiKeyInput').value.trim();
+  if(!k){toast('Inserisci una chiave valida!');return;}
+  S.apiKey=k; persist(); toast('API Key salvata!');
+}
+function updateName(){
+  const n=document.getElementById('userNameInput').value.trim();
+  if(!n){toast('Inserisci un nome!');return;}
+  S.userName=n; setUserUI(n); persist(); toast('Nome aggiornato: '+n);
+}
+function exportJSON(){
+  persist();
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));
+  a.download='equilibrio_backup_'+new Date().toISOString().slice(0,10)+'.json';
+  a.click(); toast('Backup esportato!');
+}
+function importJSON(){document.getElementById('importFile').click();}
+function handleImport(e){
+  const f=e.target.files[0]; if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    try{
+      S=Object.assign(S,JSON.parse(ev.target.result));
+      localStorage.setItem('eqpro2',JSON.stringify(S));
+      document.getElementById('apiKeyInput').value  =S.apiKey||'';
+      document.getElementById('userNameInput').value=S.userName||'';
+      document.getElementById('targetCal').value    =S.targetCal||2000;
+      document.getElementById('blacklist').value    =S.blacklist||'';
+      if(S.userName) setUserUI(S.userName);
+      renderHealth(); renderMeals(); toast('Backup importato!');
+    }catch{toast('File non valido!');}
+  };
+  r.readAsText(f);
+}
+
+// MODAL
+function closeModal(id){document.getElementById(id).classList.add('hidden');}
+document.querySelectorAll('.overlay').forEach(o=>{
+  o.addEventListener('click',e=>{if(e.target===o) o.classList.add('hidden');});
+});
+
+// TOAST
+let _tt;
+function toast(msg){
+  clearTimeout(_tt);
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  _tt=setTimeout(()=>el.classList.remove('show'),2800);
+}
+
+window.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
